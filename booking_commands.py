@@ -8,7 +8,7 @@ import os
 import re
 import time
 
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, Update
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, Update, WebAppInfo
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, filters
 
 import booker
@@ -42,6 +42,7 @@ HELP = (
     "/list — что отслеживаю и куда записан\n"
     "/remove N — убрать отслеживание №N\n"
     "/pause, /resume — пауза и возобновление\n"
+    "/app — открыть приложение (поиск и запись кнопками)\n"
     "/status — состояние бота\n"
     "/pgtest — проверка входа и клубов (ничего не записывает)"
 )
@@ -542,6 +543,16 @@ async def noop_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.callback_query.answer("Вы записаны на это занятие")
 
 
+@owner_only
+async def app_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    base = getattr(context.bot_data.get("config"), "webhook_base_url", None)
+    if not base:
+        await update.effective_message.reply_text("Приложению нужен публичный https-адрес (WEBHOOK_URL / Render).")
+        return
+    markup = InlineKeyboardMarkup([[InlineKeyboardButton("📱 Открыть Zdrofit", web_app=WebAppInfo(url=base.rstrip("/") + "/app"))]])
+    await update.effective_message.reply_text("Поиск занятий и запись в одном окне:", reply_markup=markup)
+
+
 async def myid_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.effective_message.reply_text(f"Ваш Telegram id: {update.effective_user.id}")
 
@@ -584,6 +595,7 @@ def register(app: Application) -> None:
     app.add_handler(CommandHandler("status", status_cmd))
     app.add_handler(CommandHandler("pgtest", pgtest_cmd))
     app.add_handler(CommandHandler("myid", myid_cmd))
+    app.add_handler(CommandHandler("app", app_cmd))
     app.add_handler(CommandHandler("booking", help_booking))
     app.add_handler(CallbackQueryHandler(book_callback, pattern=r"^bk:"))
     app.add_handler(CallbackQueryHandler(unqueue_callback, pattern=r"^uq:"))

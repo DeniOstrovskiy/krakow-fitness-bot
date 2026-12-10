@@ -18,12 +18,13 @@ from dotenv import load_dotenv
 
 load_dotenv()  # до импорта модулей, которые читают окружение
 
-from telegram import Update
+from telegram import MenuButtonWebApp, Update, WebAppInfo
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, MessageHandler, filters
 
 import bot as legacy
 import store
 import booking_commands as bc
+import webapi
 from config import ClubSchedule, load_config
 
 
@@ -82,8 +83,15 @@ async def serve(cfg) -> None:
         drop_pending_updates=cfg.drop_pending_updates,
         allowed_updates=Update.ALL_TYPES,
     )
+    slugs = [m.group(1) for c in cfg.clubs if (m := re.search(r"/kluby-fitness/([^/]+)/", c.url))]
     web_app = web.Application()
     web_app.add_routes([web.post(path, telegram_hook), web.get("/tick", tick), web.get("/health", health), web.get("/calendar.ics", calendar_feed)])
+    web_app.add_routes(webapi.routes(cfg.bot_token, slugs))  # Mini App: /app и /api/*
+    try:  # кнопка меню слева от поля ввода открывает приложение в один тап
+        await app.bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
+            text="Zdrofit", web_app=WebAppInfo(url=cfg.webhook_base_url.rstrip("/") + "/app")))
+    except Exception:  # noqa: BLE001
+        logging.exception("Не удалось задать кнопку меню")
     runner = web.AppRunner(web_app)
     await runner.setup()
     await web.TCPSite(runner, cfg.webhook_listen_host, cfg.webhook_listen_port).start()

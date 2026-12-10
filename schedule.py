@@ -24,6 +24,7 @@ class Slot:
     capacity_total: Optional[int]
     pg_id: Optional[int] = None
     club_slug: Optional[str] = None
+    dur: Optional[int] = None
 
 
 @dataclass(frozen=True)
@@ -75,7 +76,7 @@ def _fetch_pg_slots(url: str, today: date) -> ScheduleResult:
                 name=it["name"], start=it["start"], status=_PG_STATUS.get(it["state"]), trainer=tr or None,
                 raw=f"{it['name']} {it['start']:%Y-%m-%d %H:%M}", url=None,
                 capacity_used=(lim - av) if isinstance(lim, int) and isinstance(av, int) else None,
-                capacity_total=lim if isinstance(lim, int) else None, pg_id=it["pg_id"], club_slug=slug))
+                capacity_total=lim if isinstance(lim, int) else None, pg_id=it["pg_id"], club_slug=slug, dur=it.get("dur")))
     return ScheduleResult(slots=slots, raw_count=len(slots))
 
 

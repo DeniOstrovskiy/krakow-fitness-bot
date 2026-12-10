@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Zdrofit</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#f4f5f7);
+  --card:var(--tg-theme-secondary-bg-color,#ffffff);
+  --text:var(--tg-theme-text-color,#14161a);
+  --hint:var(--tg-theme-hint-color,#7b828c);
+  --accent:var(--tg-theme-button-color,#2f7cf6);
+  --accent-text:var(--tg-theme-button-text-color,#fff);
+  --line:rgba(127,127,127,.18);
+  --ok:#1f9d55; --warn:#d98a00; --bad:#d64545; --wait:#7a5af8;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.search input{flex:1;border:0;outline:0;background:transparent;color:var(--text);font-size:16px;min-width:0}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px;margin-top:8px}
+.seg button{flex:1;border:0;background:transparent;color:var(--hint);padding:7px;border-radius:8px;font-size:14px;font-weight:600}
+.seg button.on{background:var(--accent);color:var(--accent-text)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip.on{background:var(--accent);color:var(--accent-text);border-color:transparent}
+main{padding:4px 16px}
+.day{margin:16px 2px 8px;font-size:13px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border-radius:var(--r);padding:12px;margin-bottom:10px;display:grid;grid-template-columns:54px 1fr;gap:12px;box-shadow:0 1px 0 var(--line)}
+.time{font-size:20px;font-weight:700;line-height:1}
+.dur{font-size:12px;color:var(--hint);margin-top:4px}
+.name{font-weight:700;font-size:16px}
+.sub{color:var(--hint);font-size:13px;margin-top:2px}
+.meta{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.badge{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(127,127,127,.14)}
+.badge.ok{color:var(--ok);background:rgba(31,157,85,.14)}
+.badge.warn{color:var(--warn);background:rgba(217,138,0,.16)}
+.badge.bad{color:var(--bad);background:rgba(214,69,69,.14)}
+.badge.wait{color:var(--wait);background:rgba(122,90,248,.15)}
+.act{margin-top:10px}
+.btn{width:100%;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700;background:var(--accent);color:var(--accent-text)}
+.btn.ghost{background:rgba(127,127,127,.14);color:var(--text)}
+.btn.wait{background:var(--wait);color:#fff}
+.btn.done{background:rgba(31,157,85,.14);color:var(--ok)}
+.btn.small{width:auto;padding:7px 12px;font-size:13px}
+.sec{margin:18px 2px 8px;font-size:13px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between}
+.item{background:var(--card);border-radius:var(--r);padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;box-shadow:0 1px 0 var(--line)}
+.item .grow{flex:1;min-width:0}
+.item .t{font-weight:700}
+.item .s{color:var(--hint);font-size:13px;margin-top:2px}
+.empty{text-align:center;color:var(--hint);padding:36px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:transparent;color:var(--hint);font-size:11px;font-weight:600;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--accent)}
+nav svg{width:24px;height:24px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));background:#1c1f24;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20;white-space:pre-line}
+.toast b{display:block;margin-bottom:2px}
+.hide{display:none}
+.spin{text-align:center;color:var(--hint);padding:30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <label class="search"><span style="color:var(--hint)">🔍</span><input id="q" placeholder="Занятие или тренер, например BodyPump" autocomplete="off"></label>
+  </div>
+  <div class="seg" id="mode"><button class="on" data-m="name">Занятие</button><button data-m="trainer">Тренер</button></div>
+  <div class="chips" id="clubs"></div>
+</header>
+
+<main id="view"></main>
+
+<nav>
+  <button id="t-search" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Поиск</button>
+  <button id="t-mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Мои</button>
+</nav>
+<div id="toast" class="toast hide"></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const P = new URLSearchParams(location.search);
+const DEMO = P.has('demo');
+if (P.get('theme') === 'dark') {
+  const r = document.documentElement.style;
+  r.setProperty('--tg-theme-bg-color', '#0f1114'); r.setProperty('--tg-theme-secondary-bg-color', '#1b1e23');
+  r.setProperty('--tg-theme-text-color', '#f2f4f7'); r.setProperty('--tg-theme-hint-color', '#8d95a1');
+  r.setProperty('--tg-theme-button-color', '#3b8cff');
+}
+const CLUBS = [["", "Все клубы"], ["krakow-galeria-kazimierz", "Galeria Kazimierz"], ["krakow-przybyszewskiego", "Przybyszewskiego"],
+  ["krakow-dytmara", "Dytmara"], ["krakow-high5ive", "High5ive"], ["krakow-kapelanka", "Kapelanka"], ["krakow-garden-residence", "Garden Residence"],
+  ["krakow-lindego", "Lindego 1c"], ["krakow-jasnogorska", "Jasnogórska 62"], ["krakow-galicyjska", "Atut Galicyjska"]];
+const S = {tab: P.get('tab') || 'search', mode: 'name', club: P.get('club') || '', q: P.get('q') || '', items: null, mine: null};
+
+/* ---------- данные ---------- */
+const DEMO_ITEMS = [
+ {pg_id:1,club_slug:"krakow-galeria-kazimierz",club:"Galeria Kazimierz",day:"Сб 14.11",time:"11:00",dur:55,name:"Les Mills BODYPUMP®",trainer:"Sebastian Buczek",state:"open",free:7,total:30},
+ {pg_id:2,club_slug:"krakow-galeria-kazimierz",club:"Galeria Kazimierz",day:"Сб 14.11",time:"12:00",dur:55,name:"Les Mills BODYCOMBAT®",trainer:"Sebastian Buczek",state:"waiting",free:0,total:30},
+ {pg_id:3,club_slug:"krakow-przybyszewskiego",club:"Przybyszewskiego",day:"Сб 14.11",time:"18:00",dur:55,name:"HYROX",trainer:"Dominika Nowak",state:"waitlist",free:0,total:16},
+ {pg_id:4,club_slug:"krakow-dytmara",club:"Dytmara",day:"Вс 15.11",time:"09:30",dur:55,name:"Les Mills BODYPUMP®",trainer:"Joanna Pasternak",state:"early",free:null,total:20,opens:"Сб 13.11 в 09:30"},
+ {pg_id:5,club_slug:"krakow-high5ive",club:"High5ive",day:"Вс 15.11",time:"19:00",dur:55,name:"Les Mills BODYPUMP®",trainer:"Karol Wiśniewski",state:"booked",free:2,total:25},
+ {pg_id:6,club_slug:"krakow-przybyszewskiego",club:"Przybyszewskiego",day:"Пн 16.11",time:"07:00",dur:55,name:"Les Mills BODYPUMP®",trainer:"Anna Kowal",state:"full",free:0,total:24}
+];
+const DEMO_MINE = {
+ booked:[{pg_id:5,club:"High5ive",when:"Вс 15.11 · 19:00",name:"Les Mills BODYPUMP®",trainer:"Karol Wiśniewski"},
+         {pg_id:7,club:"Przybyszewskiego",when:"Вт 17.11 · 18:00",name:"Core Pilates Reformer",trainer:"Alicja Naskręt"}],
+ waitlist:[{pg_id:2,club:"Galeria Kazimierz",when:"Сб 14.11 · 12:00",name:"Les Mills BODYCOMBAT®",trainer:"Sebastian Buczek"}],
+ queue:[{id:"pg4",club:"Dytmara",when:"Вс 15.11 · 09:30",name:"Les Mills BODYPUMP®",trainer:"Joanna Pasternak",note:"запись откроется Сб 13.11 в 09:30"}]
+};
+async function api(path, body) {
+  if (DEMO) { await new Promise(r => setTimeout(r, 150)); return path === '/api/mine' ? DEMO_MINE : {items: DEMO_ITEMS, text: "✅ Записан"}; }
+  const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json','X-Init-Data': tg ? tg.initData : ''}, body: JSON.stringify(body || {})});
+  if (r.status === 401) throw new Error('Сессия устарела или нет доступа. Закройте и откройте приложение заново.');
+  if (!r.ok) { let m = ''; try { m = (await r.json()).error; } catch (e) {} throw new Error(m || 'ошибка ' + r.status); }
+  return r.json();
+}
+
+/* ---------- отрисовка ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function badge(it) {
+  const free = it.total != null && it.free != null ? ` ${it.free}/${it.total}` : '';
+  return {open: `<span class="badge ${it.free == null ? 'ok' : it.free <= 3 ? 'bad' : it.free <= 8 ? 'warn' : 'ok'}">Свободно${free}</span>`,
+    full: '<span class="badge bad">Мест нет</span>', waitlist: '<span class="badge wait">Лист ожидания</span>',
+    early: `<span class="badge">Запись откроется ${esc(it.opens || '')}</span>`,
+    booked: '<span class="badge ok">Вы записаны</span>', waiting: '<span class="badge wait">Вы в листе ожидания</span>',
+    queued: `<span class="badge warn">Автозапись · откроется ${esc(it.opens || '')}</span>`, closed: '<span class="badge">Запись закрыта</span>'}[it.state] || '';
+}
+function action(it) {
+  const m = {open: ['', 'Записаться'], waitlist: ['wait', 'Встать в лист ожидания'], full: ['ghost', 'Следить за местом'],
+    early: ['ghost', 'Записаться, когда откроется'], booked: ['done', '✓ Вы записаны'], waiting: ['done', '🟡 В листе ожидания'], queued: ['done', '⏳ Жду открытия записи']}[it.state];
+  if (!m) return '';
+  const dis = ['booked', 'waiting', 'queued'].includes(it.state) ? 'disabled' : '';
+  return `<div class="act"><button class="btn ${m[0]}" ${dis} data-book="${it.pg_id}" data-club="${esc(it.club_slug || '')}">${m[1]}</button></div>`;
+}
+function renderSearch() {
+  const v = $('#view');
+  if (S.items === null) { v.innerHTML = '<div class="empty">Введите название занятия или тренера<br>и нажмите «Поиск» на клавиатуре</div>'; return; }
+  if (!S.items.length) { v.innerHTML = '<div class="empty">Ничего не найдено на ближайшие 7 дней</div>'; return; }
+  let html = '', day = '';
+  for (const it of S.items) {
+    if (it.day !== day) { day = it.day; html += `<div class="day">${esc(day)}</div>`; }
+    html += `<div class="card"><div><div class="time">${esc(it.time)}</div><div class="dur">${it.dur || ''} мин</div></div>
+      <div><div class="name">${esc(it.name)}</div><div class="sub">${esc(it.trainer)} · ${esc(it.club)}</div>
+      <div class="meta">${badge(it)}</div>${action(it)}</div></div>`;
+  }
+  v.innerHTML = html;
+}
+function itemRow(x, btnLabel, key, val) {
+  return `<div class="item"><div class="grow"><div class="t">${esc(x.name)}</div>
+    <div class="s">${esc(x.when)} · ${esc(x.club)}</div><div class="s">${esc(x.trainer)}${x.note ? ' · ' + esc(x.note) : ''}</div></div>
+    ${btnLabel ? `<button class="btn ghost small" data-${key}="${esc(val)}">${btnLabel}</button>` : ''}</div>`;
+}
+function renderMine() {
+  const v = $('#view'), m = S.mine;
+  if (!m) { v.innerHTML = '<div class="spin">Загружаю…</div>'; return; }
+  let h = '';
+  h += `<div class="sec"><span>Записан</span><span>${m.booked.length}</span></div>` + (m.booked.map(x => itemRow(x, '', '', '')).join('') || '<div class="empty">Пока нет записей</div>');
+  if (m.waitlist.length) h += `<div class="sec"><span>В листе ожидания</span><span>${m.waitlist.length}</span></div>` + m.waitlist.map(x => itemRow(x, 'Выйти', 'leave', x.pg_id)).join('');
+  if (m.queue.length) h += `<div class="sec"><span>Автозапись (ждёт открытия)</span><span>${m.queue.length}</span></div>` + m.queue.map(x => itemRow(x, 'Отменить', 'unq', x.id)).join('');
+  v.innerHTML = h;
+}
+function render() {
+  $('header .seg').classList.toggle('hide', S.tab !== 'search'); $('#clubs').classList.toggle('hide', S.tab !== 'search');
+  $('header .search').parentElement.classList.toggle('hide', S.tab !== 'search');
+  $('#t-search').classList.toggle('on', S.tab === 'search'); $('#t-mine').classList.toggle('on', S.tab === 'mine');
+  S.tab === 'search' ? renderSearch() : renderMine();
+}
+function renderChips() {
+  $('#clubs').innerHTML = CLUBS.map(([k, n]) => `<button class="chip ${S.club === k ? 'on' : ''}" data-club="${k}">${n}</button>`).join('');
+}
+function toast(text, ms = 3200) {
+  const t = $('#toast'); const [h, ...rest] = text.split('\n');
+  t.innerHTML = `<b>${esc(h)}</b>${esc(rest.join('\n'))}`; t.classList.remove('hide');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hide'), ms);
+}
+
+/* ---------- действия ---------- */
+async function search() {
+  if (S.q.trim().length < 2) return;
+  $('#view').innerHTML = '<div class="spin">Ищу…</div>';
+  try { const r = await api('/api/search', {q: S.q, mode: S.mode, club: S.club}); S.items = r.items; }
+  catch (e) { S.items = []; toast('⚠️ Не получилось загрузить\n' + e.message); }
+  renderSearch();
+}
+async function loadMine() { S.mine = null; render(); try { S.mine = await api('/api/mine'); } catch (e) { S.mine = {booked: [], waitlist: [], queue: []}; toast('⚠️ ' + e.message); } renderMine(); }
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.target.blur(); search(); } });
+$('#q').addEventListener('input', e => S.q = e.target.value);
+$('#mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.m;
+  document.querySelectorAll('#mode button').forEach(x => x.classList.toggle('on', x === b)); search(); });
+$('#clubs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.club = b.dataset.club; renderChips(); search(); });
+$('#t-search').onclick = () => { S.tab = 'search'; render(); };
+$('#t-mine').onclick = () => { S.tab = 'mine'; loadMine(); };
+$('#view').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.book) {
+    const label = b.textContent; b.disabled = true; b.textContent = 'Записываю…';
+    try { const r = await api('/api/book', {pg_id: +b.dataset.book, club: b.dataset.club}); const keep = r.text; S.items = null; await search(); toast(keep, 4500); }
+    catch (err) { toast('⚠️ ' + err.message); b.disabled = false; b.textContent = label; }
+  } else if (b.dataset.leave) {
+    b.disabled = true;
+    try { const r = await api('/api/leave', {pg_id: +b.dataset.leave}); await loadMine(); toast(r.text || 'Вы вышли из листа'); }
+    catch (err) { toast('⚠️ ' + err.message); b.disabled = false; }
+  } else if (b.dataset.unq) {
+    b.disabled = true;
+    try { const r = await api('/api/unqueue', {id: b.dataset.unq}); await loadMine(); toast(r.text || 'Автозапись отменена'); }
+    catch (err) { toast('⚠️ ' + err.message); b.disabled = false; }
+  }
+});
+
+renderChips();
+$('#q').value = S.q;
+if (S.tab === 'mine') loadMine(); else if (DEMO && S.q) { search(); } else render();
+if (P.get('toast')) toast(P.get('toast'), 60000);
+</script>
+</body>
+</html>
